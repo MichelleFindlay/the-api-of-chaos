@@ -548,6 +548,79 @@
                                     "family heirloom"
                                 ]
                             }
+                        },
+                        {
+                            "name": {
+                                "value": "it grew legs",
+                                "synonyms": [
+                                    "grew legs",
+                                    "legs"
+                                ]
+                            }
+                        },
+                        {
+                            "name": {
+                                "value": "bibbidi bobbidi boo",
+                                "synonyms": [
+                                    "bibbity bobbity boo",
+                                    "fairy godmother",
+                                    "make a wish"
+                                ]
+                            }
+                        },
+                        {
+                            "name": {
+                                "value": "unholy roast",
+                                "synonyms": [
+                                    "whats for dinner",
+                                    "what's for dinner",
+                                    "christmas dinner",
+                                    "dinner"
+                                ]
+                            }
+                        },
+                        {
+                            "name": {
+                                "value": "cursed centrepiece",
+                                "synonyms": [
+                                    "centrepiece",
+                                    "cursed centerpiece",
+                                    "centerpiece",
+                                    "cursed christmas tree",
+                                    "christmas tree"
+                                ]
+                            }
+                        },
+                        {
+                            "name": {
+                                "value": "unhelpful helpers",
+                                "synonyms": [
+                                    "helpers",
+                                    "santas helpers",
+                                    "santa's helpers",
+                                    "elves"
+                                ]
+                            }
+                        },
+                        {
+                            "name": {
+                                "value": "substitute santa",
+                                "synonyms": [
+                                    "santa",
+                                    "replacement santa",
+                                    "father christmas"
+                                ]
+                            }
+                        },
+                        {
+                            "name": {
+                                "value": "cursed baubles",
+                                "synonyms": [
+                                    "cursed bauble",
+                                    "baubles",
+                                    "bauble"
+                                ]
+                            }
                         }
                     ]
                 }
