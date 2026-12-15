@@ -67,6 +67,11 @@ declare(strict_types=1);
  *   GET    /cursed/heirloom      a family heirloom, passed down with strings attached
  *   GET    /cursed/it-grew-legs  something ordinary, now with legs
  *   GET    /cursed/bibbidi-bobbidi-boo  a fairy-godmother spell, slightly wrong
+ *   GET    /merry/unholy-roast  a Christmas dinner; 1 December to 5 January only
+ *   GET    /merry/cursed-centrepiece  a Christmas tree, badly chosen; same dates
+ *   GET    /merry/unhelpful-helpers  whoever replaced Santa's elves; same dates
+ *   GET    /merry/substitute-santa  whoever replaced Santa; same dates
+ *   GET    /merry/cursed-baubles  a bauble, and what's wrong with it; same dates
  *   GET    /healthz             liveness, plus lifetime request/unique-IP/rocks-kicked counts
  *
  * Query params
@@ -83,6 +88,9 @@ declare(strict_types=1);
  *
  * Any request under /unhinged has a 1-in-10 chance of falling into
  * the void instead of getting a normal response. Try again.
+ *
+ * Anything under /merry only exists from 1 December to 5 January, UK
+ * time. The rest of the year it's unlisted and answers 404.
  */
 
 require __DIR__ . '/config.php';
@@ -4075,6 +4083,292 @@ const BIBBIDI_BOBBIDI_BOO = [
 ];
 
 /**
+ * Fifty Christmas dinners nobody asked for. No categories — purely
+ * random. Only served in season; see MERRY_OPEN in config.php.
+ */
+const MERRY_UNHOLY_ROASTS = [
+    "Roast swan. Technically the King's, so it comes with a free treason charge.",
+    'Whole pigeon. Sourced locally from Trafalgar Square.',
+    'Stuffed hedgehog. Needs no stuffing because it comes pre-spiked.',
+    'Glazed seagull. It will try to steal your chips from beyond the grave.',
+    'Rack of llama. Comes with a judgemental stare.',
+    'Ostrich. Basically a turkey that has been to the gym.',
+    'Emu. It won a war once, so show some respect.',
+    'Roast goose, but still angry.',
+    "Crow à l'orange. It knows your face and so does its family.",
+    'Capybara. Too chill to eat, which is the curse.',
+    'Kangaroo crown. Pairs well with a boxing match.',
+    'Python Wellington. Two metres of pastry.',
+    'Frog legs, 400 of them.',
+    'Squirrel en croûte. It hid the cranberries somewhere in the garden.',
+    'Seal. You will not be welcome in any Scandinavian chat.',
+    'Pufferfish. Christmas roulette.',
+    "Jellyfish trifle. It's already wobbly, so it only needs custard.",
+    'Octopus. Eight drumsticks, so nobody argues.',
+    'Badger. Brings a rustic, lawless energy.',
+    'Shark fin pigs-in-blankets.',
+    'Rudolph. Nobody will ever look at you the same way again.',
+    'Penguin. Already dressed for dinner.',
+    'Flamingo. Pink-roasted naturally, served standing on one leg.',
+    'Peacock. Roasted with the feathers stuck back on, the medieval way.',
+    'Whole eel, jellied. Very East London.',
+    'Moose. Your oven is not big enough.',
+    'Armadillo. Comes with its own roasting tin.',
+    'Lobster in a Santa hat. Screams when it goes in.',
+    'Snail stuffing. Escargot for the whole family.',
+    'Tarantula. Gives you crab vibes and eight-legged regret.',
+    'Locust bowl. Very sustainable, very crunchy.',
+    "Raccoon. It was already in your bin, so it's practically local.",
+    'Platypus. Nobody knows which wine goes with it.',
+    'Alligator. Tastes like chicken and bites like an alligator.',
+    'Bat. Too soon.',
+    'Pheasant that flew into your car. Organic and free-range, and also roadkill.',
+    'Wild boar. Comes with tusks you can use as carving tools.',
+    'Camel. Two humps, so leftovers until Easter.',
+    'Hamster. Better as a canapé than a centrepiece.',
+    'Ferret. Will escape the oven somehow.',
+    'Mole. Dug its way out of the stuffing.',
+    'Wombat. Its square droppings make a festive garnish.',
+    "Axolotl. Too smiley. You'll feel like a monster.",
+    "Turducken's evil cousin, the Gooseagullpigeon.",
+    'Whole tuna, still blinking.',
+    'Pelican. Arrives with its own fish course.',
+    'Beaver. Builds a dam in your gravy boat.',
+    "Puffin. Iceland would understand, but your nan won't.",
+    'Sloth. It took until Boxing Day to arrive.',
+    "A really, really big pigeon that you've decided is a turkey, and you're not taking questions.",
+];
+
+/**
+ * Fifty Christmas trees that should have stayed outside. No categories —
+ * purely random. Only served in season; see MERRY_OPEN in config.php.
+ */
+const MERRY_CURSED_CENTREPIECES = [
+    'Manchineel. Its sap blisters your skin, so presents underneath it are cursed by default.',
+    'Gympie-gympie. An Australian stinging tree whose sting can last for months. Do not hug it.',
+    'Sandbox tree. Its seed pods explode, so you get fireworks and a hospital trip.',
+    "Giant sequoia. You'll need to remove the roof, the loft and the neighbours.",
+    'Monkey puzzle. Spiky from every angle, and decorating it is the puzzle.',
+    'Cannonball tree. It drops heavy fruit that smells awful.',
+    'Coconut palm. Falling coconuts. Pick your seat carefully.',
+    'Female ginkgo. Its fruit smells like sick, which is festive in its own way.',
+    "Bradford pear. Its blossom smells fishy, so it's a Christmas tree with notes of trawler.",
+    'Durian tree. Spiky fruit that some hotels ban.',
+    'Honey locust. Covered in thorns that are basically free knives.',
+    'Yew. Nearly every part of it is poisonous, which makes it great for a quiet Christmas.',
+    'Strangler fig. It slowly wraps around your other furniture.',
+    'Banyan. Grows new trunks from its branches, and now your lounge is a forest.',
+    'Eucalyptus. Very flammable, so the fairy lights are an accident waiting to happen.',
+    'River red gum. Nicknamed "widowmaker" because it drops its branches without warning.',
+    "Dragon's blood tree. Its sap is red, so it bleeds when you hang baubles on it.",
+    "Weeping willow. It cries all through the Queen's—sorry, the King's—speech.",
+    'Whistling thorn acacia. Comes with an army of ants that live inside it.',
+    'Pine with processionary caterpillars. The tinsel moves by itself.',
+    'Osage orange. Drops green brain-shaped fruit on the carpet.',
+    "Baobab. Upside-down energy. It looks like it's been planted the wrong way round.",
+    'Silver birch. Pollen season every day of the year.',
+    "Hawthorn. Folklore says bringing it indoors is bad luck, and it's also stabby.",
+    "Elder. Folklore says a witch lives in it, and she's come for mince pies.",
+    "Joshua tree. It looks like a tree drawn by someone who's only heard of trees.",
+    'Saguaro. Not technically a tree. Still stabby, still judging you.',
+    'Mangrove. Needs the living room flooded with salt water.',
+    'Rubber tree. The whole room smells like a bouncy castle.',
+    "Pando. Technically one giant aspen covering a huge area. You'd be letting in a whole clonal colony.",
+    "Leylandii. It's grown three metres by Boxing Day and you're now in a dispute with next door.",
+    'Oak with a squirrel colony. The nuts were never yours.',
+    "Holly bush, but tree-sized. It's festive and wants you to bleed.",
+    'Lightning-struck tree. Pre-charred. The vibes are off.',
+    'Hollow tree. Something lives in it and it is not Santa.',
+    'Dead Christmas tree from 2019. It still drops needles somehow.',
+    'Fake tree that sheds real needles. Nobody can explain it.',
+    'Tree from a haunted forest. The baubles turn to face you.',
+    'Bonsai, but 40 feet tall. Missed the point entirely.',
+    "Tree growing through the floor. You didn't put it there.",
+    "Family tree. Everyone you've avoided all year is now in the room.",
+    'Decision tree. Every branch ends in "argue about the TV remote".',
+    "Binary tree. It's unbalanced and so is the family.",
+    'Git tree with 400 unmerged branches. Christmas is now a merge conflict.',
+    'Shoe tree. You were promised a tree and got a shoe insert.',
+    'Tree of Life. Too much responsibility for a living room.',
+    'Tree with a swing still attached. Someone is on it. You live alone.',
+    'Tree that whispers. Only at 3am. Only your name.',
+    'Upside-down tree on the ceiling. It was trendy in 2017 and stayed on.',
+    "Tree made of other people's lost tinsel. It hums.",
+];
+
+/**
+ * Fifty replacements for Santa's elves, none of them an improvement. No
+ * categories — purely random. Only served in season; see MERRY_OPEN in
+ * config.php.
+ */
+const MERRY_UNHELPFUL_HELPERS = [
+    'Goblins. They unionised, went on strike, then ate the picket line.',
+    'Gremlins on the night shift. Someone fed them after midnight, and now the toys have opinions and a manifesto.',
+    "Garden gnomes. They've been watching you all year. They took notes. They have a dossier.",
+    'Seagulls. They deliver presents from 300 feet with no warning, while screaming.',
+    "Raccoons. They wrap everything in bin bags, and some of it's still alive.",
+    'Interns. Unpaid and unsupervised, they built a forklift out of candy canes and fear.',
+    "Clowns. The workshop honks now. It never stops honking. Santa hasn't slept since October.",
+    "Mimes. They're trapped inside the gift box. You can't hear them, but you can feel them.",
+    "Pigeons. They deliver the post eventually, by the bit of it they didn't eat.",
+    'Toddlers. Every toy is pre-chewed, sticky and somehow on fire.',
+    "Crabs. They wrap presents with pincers and they're furious about it. Several have started a revolution.",
+    'Bees. Very efficient. Very angry. Santa is allergic and nobody told them.',
+    "Ghosts. Presents appear at 3am. They're your own stuff, rewrapped, but sadder.",
+    "Middle managers. No toys get made, but there's a 94-slide deck on synergising the sleigh.",
+    'Lawyers. Every gift has 40 pages of terms and conditions, and unwrapping it counts as signing.',
+    "Trolls. They charge a toll at the chimney, and the toll is your firstborn's Nintendo.",
+    "Possums. They play dead whenever Santa checks in. Some of them aren't playing.",
+    'Leprechauns. The pot of gold turns into a parking fine on Boxing Day.',
+    "Gargoyles. They work from the roof at night, and they've been staring through your window since 2014.",
+    'Hedge fund managers. Your gift has been shorted, and so has your childhood.',
+    'Imps. Mischief is a core competency, and arson is listed as "bonus skills".',
+    'Moths. The jumpers arrive pre-eaten. Then the moths come for the lamps. Then for you.',
+    'Squirrels. They hid half the presents and forgot where. Your stocking is in a tree in Wales.',
+    'Cultists. The workshop chant has gone too far. Santa now has a hood.',
+    'AI chatbots. Every toy has six fingers and a disclaimer.',
+    'Tax inspectors. Santa is under investigation, the reindeer have been seized and Rudolph is a witness.',
+    'Dentists. Every stocking is full of floss and a quiet sense of judgement.',
+    "Bailiffs. They don't leave presents. They take your sofa, your telly and your nan.",
+    "Mice. It's a Victorian workhouse, but tiny, and the mice have learned about workers' rights.",
+    'Cats. They knock every present off the sleigh at 30,000 feet while maintaining eye contact.',
+    "Geese. It's hostile customer service. They'll honk you into a hedge.",
+    'Dwarves. They mined the North Pole, dug too deep, and something woke up.',
+    'Vampires. Deliveries happen at night only, and the gift is anaemia.',
+    "Zombies. Delivery is very slow and nobody signs for anything because they've eaten the signer.",
+    'Teenagers. "In a minute." It\'s now March and the sleigh is on Vinted.',
+    'Estate agents. Your stocking has "bags of potential", and it\'s worth £400k in this market.',
+    "Pixies. They're all on TikTok, doing a dance on Santa's unconscious body.",
+    'Spiders. Every gift is wrapped in silk, and so is the postman.',
+    'Rats. Same workshop, better plague, and a very persuasive leader called Kevin.',
+    "Wasps. No purpose, just violence. They don't even make toys, they just sting the reindeer.",
+    'Influencers. Every delivery is #ad, and the children are unboxing their own toys for a content deal.',
+    'Victorian ghost children. They want to play a game, and the game is hide and never seek.',
+    'Ventriloquist dummies. They talk about Santa behind his back, and sometimes in his voice.',
+    'Penguins. Gorgeous waddling, zero toys, and six of them are a heist crew.',
+    'Bureaucrats. Form XM-4B in triplicate, and if you get the box wrong Christmas is cancelled.',
+    'Moles. Presents arrive from below. So does your patio.',
+    "Cowboy builders. The sleigh is half-finished, they want cash, and they've left the North Pole without a roof.",
+    'Bigfoot. You only get blurry delivery confirmation photos, and your present is also blurry.',
+    "Haunted Victorian dolls. Delivery went fine, but they never left, and they've rearranged the furniture.",
+    "Santa's clones. There are 43 Santas, they're fighting in the car park, and one of them is clearly a goose.",
+];
+
+/**
+ * Fifty stand-ins for Santa, the last of whom is Santa. No categories —
+ * purely random. Only served in season; see MERRY_OPEN in config.php.
+ */
+const MERRY_SUBSTITUTE_SANTAS = [
+    "A goose in a red coat. Nobody hired him. He arrived on 1 December and won't leave. He's punched three reindeer.",
+    "Eleven raccoons stacked in a Santa suit. The beard is a mop. The sack is a bin bag. It's full of stuff from your own bin.",
+    "A sentient chimney. It doesn't come down chimneys, it is the chimney. It's been in your house the whole time.",
+    "Your nan's ex-boyfriend from 1974. He knows where everyone lives. He has a key. Nobody knows why.",
+    "A very large moth. It's drawn to the fairy lights and won't leave the tree. The presents are dust.",
+    "Seventeen Santas in a Santa suit. It's Santas all the way down. The smallest one is just a beard.",
+    "A haunted Victorian mannequin. It delivers presents while you blink. Every year it's a bit closer to your bed.",
+    'The council. Presents arrive between 7am and 7pm sometime in January. You must be home and you must sign.',
+    "A crab with ambition. It climbs down the chimney sideways and takes three weeks. It's furious about all of it.",
+    "The sleep paralysis demon. It was already in your room so this saves time. You can't open the presents because you can't move.",
+    "A man called Darren from the pub. He's had nine pints and he's got a van. Somehow he's quite good at it.",
+    'A badger in a Santa hat. It digs up through the living room floor and leaves worms. It considers them gifts.',
+    "The Ghost of Christmas Overdraft. Every present you've ever bought, itemised, with interest.",
+    "A fully sentient advent calendar. It's done 24 days of this and it's had enough. Door 25 is a scream.",
+    "A seagull with a sack. It doesn't give presents, it takes your chips. That's the present, the lesson.",
+    "The Krampus's work-experience nephew. He's very keen, has the chains, and has misread the brief.",
+    "A shopping centre Santa who escaped the grotto. He's been on the run since 2009 and is still wearing the suit. He has nothing left to lose.",
+    'A swarm of bees shaped like Santa. Ho ho hzzzzzz.',
+    'A haunted Roomba in a beard. It delivers presents at shin height and screams when it hits the Christmas tree.',
+    "The tax man in a red suit. He's not here to give. He's checked the list twice and you owe.",
+    "A forgotten garden gnome. He's been in the shed since 1987. He's bitter, he's back, and he's brought coal.",
+    'Your own reflection. It climbs out of the mirror on Christmas Eve and gives you everything you bought yourself.',
+    "A very tall heron. It stands perfectly still in the living room all night. In the morning there's a fish in your stocking.",
+    'An estate agent. He\'s not leaving presents, he\'s measuring up. The house has "huge potential". You don\'t live there any more.',
+    'A colony of mice operating a Santa costume from inside. It moves wrong, it squeaks when it laughs, and it eats the mince pie in 400 tiny bites.',
+    "A sentient Christmas pudding. It's been in the cupboard since 1997, it's 80% brandy, and it's been set on fire. It's angry.",
+    'A ventriloquist dummy with no ventriloquist. It says "ho ho ho" in your dad\'s voice and your dad\'s been dead for years. Merry Christmas.',
+    "Santa's evil twin, Satna. He swaps everyone's presents for the wrong ones and laughs from the roof.",
+    'The family WhatsApp group. Presents are delivered as 400 notifications at 3am. Each one is a blurry photo of a turkey.',
+    'A single enormous eel. Climbs down the chimney somehow, leaves no presents, but now you have an eel.',
+    'A pigeon with a Ring doorbell. It rings, leaves a feather and goes. Every year. Forever.',
+    'The voice from the self-service checkout. "Unexpected item in the stocking area."',
+    'A middle manager. Christmas has been moved to Q2 pending review. Please use the correct form to request joy.',
+    "Your old Tamagotchi. You let it die in 1998. It's come back huge. It's brought presents. It wants to know why.",
+    "A snowman who has seen things. It's melted and refrozen 40 times. There's a twig where the soul should be. It's in your kitchen.",
+    "The neighbour's cat. It delivers half a mouse to every house on the street. It's very proud. Nobody can stop it.",
+    "A haunted Furby in a Santa hat. It's awake and it's been awake since 1999. It knows the naughty list. It's reading it aloud.",
+    "A cowboy builder. He's taken the deposit, done half the chimney and left a ladder. Santa's coming back in March, apparently.",
+    "A fox screaming at 3am. It's not Santa, but it's the only thing in the garden and it's screaming. Presents not included.",
+    'An AI-generated Santa. He has 11 fingers, three eyes and two beards, and he says "Ho ho ho as a large language model".',
+    'The spirit of a dropped mince pie. It fell behind the sofa in 2003 and has ascended. It delivers crumbs.',
+    "A lighthouse keeper who's lost his lighthouse. He wanders from house to house with a lantern, asking if you've seen it. He leaves a lamp.",
+    "A man made entirely of tinsel. He sheds everywhere and he's itchy. Nobody wants him. He's still delivering.",
+    "The person who reorganised the supermarket. All the presents are in a different aisle now. Nobody knows where. He's laughing.",
+    "A huge baby in a Santa suit. It doesn't know what it's doing. It's crying. The presents are wet.",
+    "Five possums in a trench coat. When challenged, all five play dead in the living room. You now have five dead possums. They're fine.",
+    "The bailiff of the North Pole. He's not delivering, he's collecting. Every present you got last year goes back.",
+    "A goat that ate Santa's list. It's doing its best from memory. Everyone gets a tin can.",
+    "The Wi-Fi router. It's been listening all year and knows what everybody wants. It delivers in buffering. Every present takes 40 minutes to load.",
+    "Santa. It's the real Santa, but he's 1,700 years old, finally snapped, and he's tired, so he's driving a Vauxhall Corsa with one headlight and he's brought everyone a single satsuma. You'll take it.",
+];
+
+/**
+ * Fifty baubles that should go back in the loft. No categories — purely
+ * random. Only served in season; see MERRY_OPEN in config.php.
+ */
+const MERRY_CURSED_BAUBLES = [
+    "A bauble with an eye in it. It follows you round the room, and it blinks when you're not looking.",
+    "A bauble that's slightly warm. It's always slightly warm. Nobody plugged it in.",
+    "Your reflection, but wrong. You look in, and you're smiling. You're not smiling.",
+    'A bauble full of teeth. They rattle when the heating comes on.',
+    "A snow globe bauble with a tiny man inside. He's banging on the glass. He wasn't there last year.",
+    "A bauble that hums the Countdown theme. It never finishes. It's been going since 2011.",
+    'A bauble shaped like your boss. It whispers "quick one" every time you walk past.',
+    'A pickled egg on a string. Nan says it\'s tradition. It is not tradition.',
+    "A bauble that's actually a wasps' nest. Very festive. Very loud.",
+    "A bauble with your nan's face on it. She's in Spain. She's furious it's there.",
+    "The bauble that fell off in 1996. It's come back. It's been under the sofa this whole time, building strength.",
+    "A disco ball bauble. It only plays one song. It's the song from your ex's wedding.",
+    'A bauble made of ham. It sweats.',
+    "A bauble that's a bit too heavy. The branch is bending. The whole tree is leaning. Something's in it.",
+    'A bauble that screams when touched. Just a little scream, every time, for the whole of December.',
+    'A Victorian bauble from a house clearance. It came with a note saying "do not open". It\'s a bauble. You can\'t open it. It\'s open.',
+    "A bauble full of loose glitter. It's not sealed. It's never been sealed. There's glitter in the dog. There's glitter in your will.",
+    'A bauble that rotates to face you. You turn it back. It turns again.',
+    'A Scotch egg baked into a bauble. Smells like a lay-by.',
+    "A bauble that's a webcam. It's not yours. Someone else is watching.",
+    "A bauble that ticks. Like a clock. Nobody knows what it's counting down to.",
+    "A bauble with a tiny tree in it. Inside that tree is a tiny bauble. Inside that bauble is a tiny tree. You've been looking for 40 minutes.",
+    "A bauble that's a bit wet. You don't know why. Every morning it's a bit wet.",
+    "A conker on a shoelace. Your dad says it's undefeated since 1979. He'll fight anyone who touches it.",
+    "A bauble full of moths. They're waiting.",
+    "A bauble with your Wi-Fi password on it. Except it's an old password. It's the one you used for the account you deleted.",
+    "A bauble that's a hamster ball. The hamster's still in it. It's running and the tree is moving.",
+    "A bauble from Poundland that's somehow £40.",
+    'A bauble that plays the Windows XP startup sound. Every hour, on the hour.',
+    "A bauble that's actually a grenade. It's not live. Probably. Grandad brought it back. Nobody asks.",
+    'A bauble with a tiny reindeer trapped inside. It\'s looking at you. It\'s mouthing "help".',
+    'A bauble made of other baubles. Melted together. You can see faces in it.',
+    "A bauble full of milk. It's been there since last Christmas.",
+    "A bauble that's a doorbell. Every time it gets knocked, the actual door goes.",
+    'A bauble with a phone number on it. You rang it. It was your own voice that answered.',
+    'A bauble shaped like an onion. Makes everyone cry. Very slowly.',
+    "A bauble that's a hollowed-out Christmas pudding. It's still smouldering from 2008.",
+    "A bauble that keeps rolling back to the same spot. You've moved it to the bin twice. It's back on the tree.",
+    "A bauble full of whispering. You can't make out the words, but they're definitely about you.",
+    "A mirrored bauble with no reflection. The room shows up. You don't.",
+    "A bauble that's a Kinder Egg. The toy inside is a smaller, angrier bauble.",
+    "The neighbour's bauble. You don't know how it got here. They don't know either. Nobody's admitting anything.",
+    "A bauble made of compressed lint. It's from every dryer you've ever owned.",
+    "A bauble that buzzes like a phone. You check your phone every time. It's never your phone.",
+    "A bauble with a tiny Santa inside. He's been in there since 1994. He's grown a beard inside the beard.",
+    'A bauble that smells like your school canteen. Specifically, Wednesday.',
+    "A bauble that's the head of a doll. It's not on the tree. It's just next to the tree. You didn't put it there.",
+    'A bauble full of bees. Not a hive. Just bees, crammed in, furious.',
+    "A bauble that's a pigeon. It's just a pigeon. It's sitting in the tree. It's been there since November and it's decided it's a bauble.",
+    "The last bauble. It's the one at the very top, behind the star. You've never put it there. Every year it's there. Every year it's slightly bigger.",
+];
+
+/**
  * Five severity tiers of state-mandated pet, escalating from
  * "featherweight chaos" to "cosmically ill-advised". Bounds are
  * rough mass/threat guidance, not enforced anywhere.
@@ -5031,6 +5325,13 @@ function handle_index(): never
             'GET /cursed/heirloom'       => 'A family heirloom, passed down with strings attached. Two hundred of them.',
             'GET /cursed/it-grew-legs'   => 'Something ordinary, now with legs. Two hundred of them.',
             'GET /cursed/bibbidi-bobbidi-boo' => 'Your fairy godmother casts a spell. It goes slightly wrong. Two hundred ways, in eight categories.',
+            ...(MERRY_OPEN ? [
+                'GET /merry/unholy-roast' => "What's for Christmas dinner. Fifty options, all of them bad. 1 December to 5 January only.",
+                'GET /merry/cursed-centrepiece' => 'A Christmas tree that should have stayed outside. Fifty of them. 1 December to 5 January only.',
+                'GET /merry/unhelpful-helpers' => "Santa's elves have been replaced. Fifty replacements, none of them helpful. 1 December to 5 January only.",
+                'GET /merry/substitute-santa' => "Santa can't make it. Fifty stand-ins, none of them vetted. 1 December to 5 January only.",
+                'GET /merry/cursed-baubles' => "A bauble, and what's wrong with it. Fifty of them. 1 December to 5 January only.",
+            ] : []),
             'GET /healthz'           => 'Liveness, plus lifetime request, unique-IP, and rocks-kicked counts.',
         ],
         'notes' => $notes,
@@ -5865,6 +6166,55 @@ function handle_cursed_bibbidi_bobbidi_boo(): never
     ]);
 }
 
+function handle_merry_unholy_roast(): never
+{
+    send(200, [
+        'instruction' => "What's for dinner?",
+        'dinner'      => pick(MERRY_UNHOLY_ROASTS),
+    ]);
+}
+
+function handle_merry_cursed_centrepiece(): never
+{
+    send(200, [
+        'instruction' => 'Your Christmas tree has arrived.',
+        'centrepiece' => pick(MERRY_CURSED_CENTREPIECES),
+    ]);
+}
+
+function handle_merry_unhelpful_helpers(): never
+{
+    send(200, [
+        'instruction' => "Santa's elves have been replaced.",
+        'helpers'     => pick(MERRY_UNHELPFUL_HELPERS),
+    ]);
+}
+
+function handle_merry_substitute_santa(): never
+{
+    send(200, [
+        'instruction' => "Santa can't make it this year. Meet his replacement.",
+        'santa'       => pick(MERRY_SUBSTITUTE_SANTAS),
+    ]);
+}
+
+function handle_merry_cursed_baubles(): never
+{
+    send(200, [
+        'instruction' => 'You hang a bauble on the tree.',
+        'bauble'      => pick(MERRY_CURSED_BAUBLES),
+    ]);
+}
+
+/** Any /merry path, out of season. */
+function handle_merry_closed(): never
+{
+    send(404, [
+        'error'  => 'Not merry yet.',
+        'remark' => 'Christmas is closed. /merry is open from 1 December to 5 January.',
+    ]);
+}
+
 function handle_fingers_left(): never
 {
     $id      = pile_id();
@@ -6121,6 +6471,12 @@ match (true) {
     $method === 'GET' && $path === '/cursed/heirloom'       => handle_cursed_heirloom(),
     $method === 'GET' && $path === '/cursed/it-grew-legs'   => handle_cursed_it_grew_legs(),
     $method === 'GET' && $path === '/cursed/bibbidi-bobbidi-boo' => handle_cursed_bibbidi_bobbidi_boo(),
+    !MERRY_OPEN && str_starts_with($path, '/merry/')        => handle_merry_closed(),
+    $method === 'GET' && $path === '/merry/unholy-roast'    => handle_merry_unholy_roast(),
+    $method === 'GET' && $path === '/merry/cursed-centrepiece' => handle_merry_cursed_centrepiece(),
+    $method === 'GET' && $path === '/merry/unhelpful-helpers' => handle_merry_unhelpful_helpers(),
+    $method === 'GET' && $path === '/merry/substitute-santa' => handle_merry_substitute_santa(),
+    $method === 'GET' && $path === '/merry/cursed-baubles'  => handle_merry_cursed_baubles(),
     $method === 'GET' && $path === '/healthz'             => handle_healthz(),
     default => send(404, [
         'error'  => 'No such service.',

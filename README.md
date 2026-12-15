@@ -1,6 +1,6 @@
 # The API of Chaos
 
-**v2.22.0** — Dismissal, at scale, with an SLA of none.
+**v2.23.0** — Dismissal, at scale, with an SLA of none.
 
 **Base URL** - https://api.dumpsterfire.uk
 
@@ -59,6 +59,11 @@
 | GET | /cursed/heirloom | A family heirloom, passed down with strings attached. Two hundred of them. |
 | GET | /cursed/it-grew-legs | Something ordinary, now with legs. Two hundred of them. |
 | GET | /cursed/bibbidi-bobbidi-boo | Your fairy godmother casts a spell. It goes slightly wrong. Two hundred ways, in eight categories. |
+| GET | /merry/unholy-roast | What's for Christmas dinner. Fifty options, all of them bad. 1 December to 5 January only. |
+| GET | /merry/cursed-centrepiece | A Christmas tree that should have stayed outside. Fifty of them. 1 December to 5 January only. |
+| GET | /merry/unhelpful-helpers | Santa's elves have been replaced. Fifty replacements, none of them helpful. 1 December to 5 January only. |
+| GET | /merry/substitute-santa | Santa can't make it. Fifty stand-ins, none of them vetted. 1 December to 5 January only. |
+| GET | /merry/cursed-baubles | A bauble, and what's wrong with it. Fifty of them. 1 December to 5 January only. |
 | GET | /healthz | Liveness, plus lifetime request, unique-IP, and rocks-kicked counts. |
 
 
@@ -68,15 +73,15 @@
 
 | Integration | Version | Published | Status |
 |---|---|---|---|
-| Web Frontend | 2.22.0 | ✅ yes | Active |
-| Amazon Alexa | 2.22.0 | ✅ yes | Active |
+| Web Frontend | 2.23.0 | ✅ yes | Active |
+| Amazon Alexa | 2.23.0 | ✅ yes | Active |
 
 ## MCP Endpoints
 
 | Type | Version | URL | Status |
 |---|---|---|---|
-| OpenAI | 2.22.0 | Web Frontend/mcp/ | Active |
-| Claude | 2.22.0 | Web Frontend/mcp-claude/ | Active |
+| OpenAI | 2.23.0 | Web Frontend/mcp/ | Active |
+| Claude | 2.23.0 | Web Frontend/mcp-claude/ | Active |
 
 ### Adding OpenAI MCP
 
@@ -107,6 +112,7 @@ Click **Save**.
 - Tier 14 is the Moon. There is no tier 15.
 - Pounding is rate-limited to once every 2s per pile. Push through it and the dirt guy quits.
 - Any /unhinged request has a 1-in-10 chance of falling into the void instead. Just try again.
+- Anything under /merry only appears and works from 1 December to 5 January, UK time. The rest of the year it's a 404.
 
 ## License
 

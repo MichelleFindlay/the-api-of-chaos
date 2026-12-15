@@ -191,8 +191,42 @@ const endpointMap = {
   'bibbidi bobbidi boo': '/cursed/bibbidi-bobbidi-boo',
   'bibbity bobbity boo': '/cursed/bibbidi-bobbidi-boo',
   'fairy godmother': '/cursed/bibbidi-bobbidi-boo',
-  'make a wish': '/cursed/bibbidi-bobbidi-boo'
+  'make a wish': '/cursed/bibbidi-bobbidi-boo',
+  'unholy roast': '/merry/unholy-roast',
+  'whats for dinner': '/merry/unholy-roast',
+  "what's for dinner": '/merry/unholy-roast',
+  'christmas dinner': '/merry/unholy-roast',
+  'dinner': '/merry/unholy-roast',
+  'cursed centrepiece': '/merry/cursed-centrepiece',
+  'centrepiece': '/merry/cursed-centrepiece',
+  'cursed centerpiece': '/merry/cursed-centrepiece',
+  'centerpiece': '/merry/cursed-centrepiece',
+  'cursed christmas tree': '/merry/cursed-centrepiece',
+  'christmas tree': '/merry/cursed-centrepiece',
+  'unhelpful helpers': '/merry/unhelpful-helpers',
+  'helpers': '/merry/unhelpful-helpers',
+  'santas helpers': '/merry/unhelpful-helpers',
+  "santa's helpers": '/merry/unhelpful-helpers',
+  'elves': '/merry/unhelpful-helpers',
+  'substitute santa': '/merry/substitute-santa',
+  'santa': '/merry/substitute-santa',
+  'replacement santa': '/merry/substitute-santa',
+  'father christmas': '/merry/substitute-santa',
+  'cursed baubles': '/merry/cursed-baubles',
+  'cursed bauble': '/merry/cursed-baubles',
+  'baubles': '/merry/cursed-baubles',
+  'bauble': '/merry/cursed-baubles'
 };
+
+// /merry is only open 1 December to 5 January, UK time (Lambda runs in
+// UTC). Same window as MERRY_FROM and MERRY_TO in the API's config.php.
+function merryOpen(now = new Date()) {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Europe/London', month: 'numeric', day: 'numeric'
+  }).formatToParts(now);
+  const get = (type) => Number(parts.find(p => p.type === type).value);
+  return get('month') === 12 || (get('month') === 1 && get('day') <= 5);
+}
 
 function callApi(path, queryParams = {}, method = 'GET', pileId = '') {
   const queryString = Object.keys(queryParams).length > 0
@@ -318,7 +352,8 @@ const PROSE_KEYS = new Set([
   'excuse', 'reason', 'alibi', 'verdict', 'note', 'saying', 'quote',
   'text', 'line', 'consequence', 'name', 'label', 'scale', 'now_roughly',
   'contender', 'tier_explanation', 'equivalent', 'forecast', 'poke', 'fate',
-  'reassurance', 'scenario', 'fizzy'
+  'reassurance', 'scenario', 'fizzy', 'dinner',
+  'centrepiece', 'helpers', 'santa', 'bauble'
 ]);
 
 // Join spoken fragments with clean punctuation (no double periods).
@@ -448,6 +483,7 @@ exports.handler = async function(event, context) {
         'Cage: put your finger in the cage, try the cage with fictional creatures or haunted ones, or check your fingers. ' +
         'And unhinged: the eight ball, optimism, pessimism, advice, a non-committal answer, optimistic doom, turn it upside down, change something from solid to a jelly or liquid, choose your duck, gravity resigned, vengeful weather, wrongfall, poke, storage buddies, fate arrived, its fine, suddenly sideways, an adulting sick note, its now fizzy, a random boulder, toys, or whats that. ' +
         'And cursed: a childhood tale, cursed furniture, a family heirloom, it grew legs, or your fairy godmother. ' +
+        (merryOpen() ? 'And merry: an unholy roast, a cursed centrepiece, unhelpful helpers, a substitute santa, or cursed baubles. ' : '') +
         'What would you like?', false);
     }
 
@@ -546,6 +582,10 @@ exports.handler = async function(event, context) {
 
     if (!path) {
       return buildResponse('I did not understand that. Try another command, or say stop to quit.', false);
+    }
+
+    if (path.startsWith('/merry/') && !merryOpen()) {
+      return buildResponse('Christmas is closed until the first of December. Try another command.', false);
     }
 
     const result = await callApi(path, queryParams, 'GET', pileId);

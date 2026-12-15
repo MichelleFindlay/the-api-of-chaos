@@ -180,6 +180,19 @@ $CATALOGUE = [
             ['path' => '/cursed/bibbidi-bobbidi-boo', 'new' => true, 'method' => 'GET', 'note' => 'a wish, slightly wrong 🪄', 'fields' => []],
         ],
     ],
+    // Seasonal: the whole section is left out when /merry is closed.
+    ...(MERRY_OPEN ? [[
+        'group'   => 'Christmas',
+        'collapsed' => true,
+        'caption' => 'until 5 january',
+        'items'   => [
+            ['path' => '/merry/unholy-roast', 'new' => true, 'method' => 'GET', 'note' => 'christmas dinner, regrettably 🍽️', 'fields' => []],
+            ['path' => '/merry/cursed-centrepiece', 'new' => true, 'method' => 'GET', 'note' => 'wrong tree, wrong room 🎄', 'fields' => []],
+            ['path' => '/merry/unhelpful-helpers', 'new' => true, 'method' => 'GET', 'note' => 'the elves have been replaced 🧝', 'fields' => []],
+            ['path' => '/merry/substitute-santa', 'new' => true, 'method' => 'GET', 'note' => 'so has santa 🎅', 'fields' => []],
+            ['path' => '/merry/cursed-baubles', 'new' => true, 'method' => 'GET', 'note' => 'it turns to face you 🔴', 'fields' => []],
+        ],
+    ]] : []),
     [
         'group'   => 'Vitals',
         'collapsed' => true,

@@ -26,8 +26,21 @@ const STAGING_API_URL = 'https://dev.dumpsterfire.uk/api';
  * same number in Frontend/index.php's APP_VERSION and Frontend/mcp/lib.php's
  * SERVER_VERSION.
  */
-const APP_VERSION = '2.22.0';
+const APP_VERSION = '2.23.0';
 const GITHUB_REPO = 'MichelleFindlay/the-api-of-chaos';
+
+/**
+ * When /merry is open, as month-day, both ends inclusive, UK time.
+ * Outside it the /merry endpoints are unlisted and answer 404. The
+ * frontend's config.php has its own copy of this block — keep them in
+ * sync. MERRY_OPEN uses define() because it needs the clock, and "||"
+ * because the season runs over New Year.
+ */
+const MERRY_FROM = '12-01';
+const MERRY_TO   = '01-05';
+
+$merryToday = (new DateTimeImmutable('now', new DateTimeZone('Europe/London')))->format('m-d');
+define('MERRY_OPEN', $merryToday >= MERRY_FROM || $merryToday <= MERRY_TO);
 
 /**
  * Reverse proxies in front of *this* script whose forwarding headers we

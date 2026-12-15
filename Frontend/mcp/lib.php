@@ -307,6 +307,28 @@ $MCP_TOOLS = [
         'description' => 'Your fairy godmother casts a spell. It goes slightly wrong. Two hundred ways, in eight categories.',
         'params' => [],
     ],
+    // Seasonal: not offered at all when /merry is closed.
+    ...(MERRY_OPEN ? [[
+        'name' => 'merry_unholy_roast', 'path' => '/merry/unholy-roast', 'method' => 'GET',
+        'description' => "What's for Christmas dinner. Fifty options, all of them bad. 1 December to 5 January only.",
+        'params' => [],
+    ], [
+        'name' => 'merry_cursed_centrepiece', 'path' => '/merry/cursed-centrepiece', 'method' => 'GET',
+        'description' => 'A Christmas tree that should have stayed outside. Fifty of them. 1 December to 5 January only.',
+        'params' => [],
+    ], [
+        'name' => 'merry_unhelpful_helpers', 'path' => '/merry/unhelpful-helpers', 'method' => 'GET',
+        'description' => "Santa's elves have been replaced. Fifty replacements, none of them helpful. 1 December to 5 January only.",
+        'params' => [],
+    ], [
+        'name' => 'merry_substitute_santa', 'path' => '/merry/substitute-santa', 'method' => 'GET',
+        'description' => "Santa can't make it. Fifty stand-ins, none of them vetted. 1 December to 5 January only.",
+        'params' => [],
+    ], [
+        'name' => 'merry_cursed_baubles', 'path' => '/merry/cursed-baubles', 'method' => 'GET',
+        'description' => "A bauble, and what's wrong with it. Fifty of them. 1 December to 5 January only.",
+        'params' => [],
+    ]] : []),
     [
         'name' => 'healthz', 'path' => '/healthz', 'method' => 'GET',
         'description' => 'Liveness, plus lifetime request, unique-IP, and rocks-kicked counts.',
